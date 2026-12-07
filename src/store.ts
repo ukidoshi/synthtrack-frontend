@@ -16,6 +16,7 @@ import type { SynthesisStage } from './data/synthesisStages'
 
 const client = new Api({ baseURL: '/api', timeout: 8000 })
 const api = client.synthesisStages
+export const pagesMode = import.meta.env.MODE === 'pages'
 export const tokenKey = 'synthtrack.access_token'
 const initialState = {
   chemist: '',
@@ -27,7 +28,7 @@ const initialState = {
   stages: [] as SynthesisStage[],
   current: null as SynthesisStage | null,
   draft: null as ApiStage | null,
-  mock: false,
+  mock: pagesMode,
   error: '',
   request: '',
 }
@@ -52,6 +53,22 @@ function published(s: ApiStage): SynthesisStage {
     video_url: media(s.video_url),
   }
 }
+function loadMock(route: { id?: number; next?: boolean }, state: State['synthesis']) {
+  const { minimum, component } = state
+  const index = route.id === undefined
+    ? 0
+    : synthesisStages.findIndex((stage) => stage.id === route.id)
+  return {
+    stages: synthesisStages.filter((stage) =>
+      (minimum === null || stage.temperature_celsius >= minimum) &&
+      (stage.name + ' ' + stage.brief_description).toLocaleLowerCase('ru').includes(component),
+    ),
+    current: index < 0
+      ? null
+      : synthesisStages[(index + (route.next ? 1 : 0)) % synthesisStages.length],
+    mock: true,
+  }
+}
 export const loadSynthesisStages = task(
   'synthesis/load',
   async (
@@ -59,6 +76,7 @@ export const loadSynthesisStages = task(
     { getState, signal },
   ) => {
     const state = getState()
+    if (pagesMode) return loadMock(route, state.synthesis)
     const options = { headers: headers(state), signal }
     const min = state.synthesis.minimum
     try {
@@ -98,26 +116,7 @@ export const loadSynthesisStages = task(
         (error.response && error.response.status < 500)
       )
         throw error
-      const index =
-        route.id === undefined
-          ? 0
-          : synthesisStages.findIndex((s) => s.id === route.id)
-      return {
-        stages: synthesisStages.filter(
-          (s) =>
-            (min === null || s.temperature_celsius >= min) &&
-            (s.name + ' ' + s.brief_description)
-              .toLocaleLowerCase('ru')
-              .includes(state.synthesis.component),
-        ),
-        current:
-          index < 0
-            ? null
-            : synthesisStages[
-                (index + (route.next ? 1 : 0)) % synthesisStages.length
-              ],
-        mock: true,
-      }
+      return loadMock(route, state.synthesis)
     }
   },
 )
@@ -191,7 +190,7 @@ const slice = createSlice({
     b
       .addCase(loadSynthesisStages.pending, (s, a) => {
         s.request = a.meta.requestId
-        s.mock = false
+        s.mock = pagesMode
         s.current = null
         s.stages = []
         s.draft = null

@@ -71,6 +71,7 @@ function FeedStage({ stage }: { stage: SynthesisStage }) {
           </div>
           <span className="feed-action-label">Далее</span>
         </a>
+        <a href="#/stages" className="feed-action feed-action-label">К плитке</a>
       </aside>
       <div className="feed-bottom-info">
         <h1 className="feed-title">{stage.name}</h1>
@@ -79,7 +80,7 @@ function FeedStage({ stage }: { stage: SynthesisStage }) {
           onToggle={(event) => setExpanded(event.currentTarget.open)}
         >
           <summary className="feed-expand">
-            ПОКАЗАТЬ ВСЁ <ChevronDown size={14} aria-hidden="true" />
+            ПОДРОБНЕЕ <ChevronDown size={14} aria-hidden="true" />
           </summary>
           <p className="feed-desc">
             {stage.brief_description} Температура стабилизируется на{' '}

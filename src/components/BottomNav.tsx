@@ -8,10 +8,12 @@ export function BottomNav({
   activePage,
   chemist,
   logout,
+  mockOnly,
 }: {
   activePage: Page
   chemist: string
   logout: () => void
+  mockOnly: boolean
 }) {
   return (
     <Navbar
@@ -50,7 +52,8 @@ export function BottomNav({
         </Nav.Link>
         <Nav.Link
           className="tab-item"
-          href={chemist ? undefined : '#/login'}
+          href={chemist || mockOnly ? undefined : '#/login'}
+          disabled={mockOnly}
           as={chemist ? 'button' : 'a'}
           active={activePage === 'login'}
           onClick={chemist ? logout : undefined}

@@ -79,7 +79,7 @@ details[open] .feed-expand svg { transform:rotate(180deg); }
 .yield-track::-webkit-progress-value { background:var(--navy); }
 .yield-track::-moz-progress-bar { background:var(--navy); }
 .temp-label { color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:9px; line-height:12px; }
-.grid-empty { grid-column:span 2; margin:0; padding:25px 12px; color:var(--muted); text-align:center; font-size:13px; }
+.grid-empty { grid-column:1 / -1; margin:0; padding:25px 12px; color:var(--muted); text-align:center; font-size:13px; }
 
 @media (max-width:401px) { .tabs-row { padding-right:30px; padding-left:30px; } .stage-tile { padding-left:69px; } .stage-tile-img { width:61px; } }
 @media (min-width:403px) { .mobile-wrapper { min-height:874px; max-height:874px; margin:16px 0; border-radius:24px; } }
@@ -127,3 +127,29 @@ details[open] .feed-expand svg { transform:rotate(180deg); }
 .feed-btn[aria-pressed=true] svg { fill:currentColor; }
 .mock-status { position:absolute; z-index:4; top:7px; right:10px; background:#fff; border:1px solid var(--line); border-radius:5px; padding:2px 5px; color:var(--muted-strong); font-size:9px; pointer-events:none; }
 .loading-screen { position:fixed; inset:0; z-index:100; background:#ffffffac; display:grid; place-content:center; justify-items:center; gap:5px; }
+
+/* Lab 7: two columns on the reference phone, more room on wider screens. */
+.bottom-dock { flex-basis:calc(var(--dock-height) + env(safe-area-inset-bottom)); }
+.page-login .form-stack { width:min(100%, 440px); margin-inline:auto; }
+.draft-empty { grid-template-columns:minmax(0, 100%); align-content:center; }
+@media (max-width:359px) {
+  .cards-grid { grid-template-columns:minmax(0,1fr); }
+  .tabs-row { padding-inline:10px; }
+  .feed-bottom-info { left:12px; width:calc(100% - 76px); }
+  .feed-sidebar { right:10px; }
+}
+@media (min-width:600px) {
+  .mobile-wrapper { width:calc(100% - 32px); max-width:1100px; }
+  .tabs-row { width:min(100%,480px); margin-inline:auto; }
+  .cards-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .grid-container { padding:18px; }
+  .stage-tile { min-height:130px; }
+  .feed-video-player { object-fit:contain; }
+  .feed-bottom-info { left:28px; max-width:620px; }
+  .feed-sidebar { right:28px; }
+  .draft-media { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .draft-create-form { width:min(100%, 520px); }
+}
+@media (min-width:960px) {
+  .cards-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}

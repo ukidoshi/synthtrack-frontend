@@ -9,6 +9,7 @@ import { SynthesisDraft } from './pages/SynthesisDraft'
 import {
   actions,
   loadSynthesisStages,
+  pagesMode,
   tokenKey,
   useAppDispatch,
   useSynthesis,
@@ -22,7 +23,6 @@ export default function App() {
   useEffect(() => {
     function sync() {
       setLocation(readLocation())
-      window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -32,7 +32,9 @@ export default function App() {
   const next = Boolean(feed?.[2])
   const page = feed
     ? 'feed'
-    : location === '#/add' && chemist
+    : pagesMode
+      ? 'grid'
+      : location === '#/add' && chemist
       ? 'add'
       : (location === '#/login' || location === '#/add') && !chemist
         ? 'login'
@@ -68,7 +70,7 @@ export default function App() {
   }
   return (
     <>
-      <div className="mobile-wrapper" inert={pending > 0}>
+      <div className={`mobile-wrapper page-${page}`} inert={pending > 0}>
         <main className="viewport-content" key={page}>
           {error && (
             <Alert
@@ -81,7 +83,7 @@ export default function App() {
           )}
           {mock && page !== 'login' && (
             <small className="mock-status">
-              Сервис недоступен · демонстрационные данные
+              {pagesMode ? 'Демонстрационные данные' : 'Сервис недоступен · демонстрационные данные'}
             </small>
           )}
           {page === 'feed' ? (
@@ -94,7 +96,7 @@ export default function App() {
             <StageGridPage />
           )}
         </main>
-        <BottomNav activePage={page} chemist={chemist} logout={logout} />
+        <BottomNav activePage={page} chemist={chemist} logout={logout} mockOnly={pagesMode} />
       </div>
       {pending > 0 && (
         <div className="loading-screen" role="status">
